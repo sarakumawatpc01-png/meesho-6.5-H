@@ -308,6 +308,12 @@
 			if (!res.success) { content.innerHTML = '<p>Load failed.</p>'; return; }
 			MM.products.current = res.data;
 			const d = res.data.data || {};
+			const safeId = escapeHtml(id);
+			const safePrice = escapeHtml(d.price ?? '');
+			const safeMrp = escapeHtml(d.mrp ?? '');
+			const safeOverridePrice = escapeHtml(d.override_price ?? '');
+			const safeOverrideMrp = escapeHtml(d.override_mrp ?? '');
+			const safeOurPrice = escapeHtml(res.data.our_price ?? d.price ?? 0);
 			const reviews = (d.reviews || []).slice(0, 6);
 			const reviewsHtml = reviews.length ? reviews.map((r) => `
 				<div class="mm-edit-review">
@@ -328,45 +334,45 @@
 				<div class="mm-edit-section">
 					<h4>Title <span class="mm-text-muted" style="font-weight:normal;font-size:11px;">(SKU ${escapeHtml(res.data.sku)})</span></h4>
 					<div class="mm-title-with-ai">
-						<input type="text" class="mm-input" id="mm_field_title_${id}" value="${escapeHtml(d.title || '')}">
-						<button class="mm-btn mm-btn-ai mm-btn-sm" data-mm-ai-title="${id}" title="Generate title using master prompt">✨ AI</button>
+						<input type="text" class="mm-input" id="mm_field_title_${safeId}" value="${escapeHtml(d.title || '')}">
+						<button class="mm-btn mm-btn-ai mm-btn-sm" data-mm-ai-title="${safeId}" title="Generate title using master prompt">✨ AI</button>
 					</div>
 					<div class="mm-grid mm-grid-2 mm-mt-10">
-						<div><label class="mm-label">Source ₹</label><input type="number" step="0.01" class="mm-input" id="mm_field_price_${id}" value="${d.price || ''}"></div>
-						<div><label class="mm-label">Source MRP</label><input type="number" step="0.01" class="mm-input" id="mm_field_mrp_${id}" value="${d.mrp || ''}"></div>
+						<div><label class="mm-label">Source ₹</label><input type="number" step="0.01" class="mm-input" id="mm_field_price_${safeId}" value="${safePrice}"></div>
+						<div><label class="mm-label">Source MRP</label><input type="number" step="0.01" class="mm-input" id="mm_field_mrp_${safeId}" value="${safeMrp}"></div>
 					</div>
 					<div class="mm-card" style="background:#fff7ed;padding:10px;margin-top:10px;">
 						<label class="mm-label">💰 Manual Override (overrides Settings markup rules)</label>
 						<div class="mm-grid mm-grid-2">
-							<input type="number" step="0.01" class="mm-input" id="mm_field_op_${id}" value="${d.override_price || ''}" placeholder="Calculated: ₹${res.data.our_price || d.price || 0} — leave blank to use markup rules">
-							<input type="number" step="0.01" class="mm-input" id="mm_field_om_${id}" value="${d.override_mrp || ''}" placeholder="Override MRP">
+							<input type="number" step="0.01" class="mm-input" id="mm_field_op_${safeId}" value="${safeOverridePrice}" placeholder="Calculated: ₹${safeOurPrice} — leave blank to use markup rules">
+							<input type="number" step="0.01" class="mm-input" id="mm_field_om_${safeId}" value="${safeOverrideMrp}" placeholder="Override MRP">
 						</div>
 					</div>
 					<label class="mm-label mm-mt-10">Description (HTML — same for all variations)</label>
-					<textarea class="mm-textarea" id="mm_field_desc_${id}" rows="6">${escapeHtml(d.description || '')}</textarea>
-					<button class="mm-btn mm-btn-ai mm-btn-sm mm-mt-10" data-mm-ai-desc="${id}">✨ AI Optimize Description</button>
-					<div id="mm_optimize_status_${id}" class="mm-text-muted mm-mt-10" style="font-size:12px;"></div>
+					<textarea class="mm-textarea" id="mm_field_desc_${safeId}" rows="6">${escapeHtml(d.description || '')}</textarea>
+					<button class="mm-btn mm-btn-ai mm-btn-sm mm-mt-10" data-mm-ai-desc="${safeId}">✨ AI Optimize Description</button>
+					<div id="mm_optimize_status_${safeId}" class="mm-text-muted mm-mt-10" style="font-size:12px;"></div>
 					<label class="mm-label mm-mt-10">Sizes / Variations <span class="mm-text-muted" style="font-weight:normal;font-size:11px;">(creates variation per size when pushed: ${escapeHtml(res.data.sku)}-S, ${escapeHtml(res.data.sku)}-M…)</span></label>
-					<input type="text" class="mm-input" id="mm_field_sizes_${id}" value="${escapeHtml((d.sizes || []).map(s => typeof s === 'string' ? s : (s.size || '')).filter(Boolean).join(', '))}" placeholder="S, M, L, XL">
+					<input type="text" class="mm-input" id="mm_field_sizes_${safeId}" value="${escapeHtml((d.sizes || []).map(s => typeof s === 'string' ? s : (s.size || '')).filter(Boolean).join(', '))}" placeholder="S, M, L, XL">
 				</div>
 				<div class="mm-edit-section">
 					<h4>📷 Images (${(d.images || []).length})</h4>
 					<div class="mm-edit-images-grid">${(d.images || []).map((u) => `<img src="${escapeHtml(u)}">`).join('')}</div>
 					<details class="mm-mt-10"><summary style="cursor:pointer;font-weight:600;">🎨 Generate AI Image</summary>
-						<textarea class="mm-textarea mm-mt-10" id="mm_image_prompt_${id}" rows="2" placeholder="Leave blank to use master prompt with title auto-filled."></textarea>
-						<button class="mm-btn mm-btn-ai mm-btn-sm mm-mt-10" data-mm-ai-image="${id}">🎨 Generate</button>
-						<div id="mm_image_gen_status_${id}" class="mm-text-muted mm-mt-10" style="font-size:12px;"></div>
-						<div id="mm_image_gen_result_${id}"></div>
+						<textarea class="mm-textarea mm-mt-10" id="mm_image_prompt_${safeId}" rows="2" placeholder="Leave blank to use master prompt with title auto-filled."></textarea>
+						<button class="mm-btn mm-btn-ai mm-btn-sm mm-mt-10" data-mm-ai-image="${safeId}">🎨 Generate</button>
+						<div id="mm_image_gen_status_${safeId}" class="mm-text-muted mm-mt-10" style="font-size:12px;"></div>
+						<div id="mm_image_gen_result_${safeId}"></div>
 					</details>
 					${attrsHtml ? `<h4 class="mm-mt-10">📋 Product Attributes</h4>${attrsHtml}` : ''}
 					<h4 class="mm-mt-10">⭐ Reviews (${d.reviews ? d.reviews.length : 0})</h4>
 					<div class="mm-edit-reviews">${reviewsHtml}</div>
 				</div>
 				<div class="mm-edit-actions" style="grid-column:span 2;">
-					<span class="mm-edit-status" id="mm_panel_status_${id}"></span>
-					<button class="mm-btn mm-btn-outline" data-mm-cancel="${id}">Cancel</button>
-					<button class="mm-btn mm-btn-primary" data-mm-save="${id}">💾 Save</button>
-					<button class="mm-btn mm-btn-woo" data-mm-pushpanel="${id}">🚀 Push to WC</button>
+					<span class="mm-edit-status" id="mm_panel_status_${safeId}"></span>
+					<button class="mm-btn mm-btn-outline" data-mm-cancel="${safeId}">Cancel</button>
+					<button class="mm-btn mm-btn-primary" data-mm-save="${safeId}">💾 Save</button>
+					<button class="mm-btn mm-btn-woo" data-mm-pushpanel="${safeId}">🚀 Push to WC</button>
 				</div>`;
 
 			content.querySelector(`[data-mm-cancel="${id}"]`).addEventListener('click', () => panel.classList.add('mm-hidden'));
@@ -440,7 +446,7 @@
 		}).then((res) => {
 			if (res.success && res.data && res.data.description) {
 				descField.value = res.data.description;
-				if (status) status.innerHTML = '✅ Optimized. Review + Save.';
+				if (status) status.textContent = '✅ Optimized. Review + Save.';
 			} else {
 				if (status) status.textContent = '❌ ' + ((res.data && res.data.message) ? res.data.message : 'Failed');
 			}
@@ -458,9 +464,20 @@
 		ajaxPost('mm_generate_image', { prompt, title }).then((res) => {
 			if (res.success && res.data && res.data.image_url) {
 				const url = res.data.image_url;
-				if (status) status.innerHTML = '✅ Generated.';
-				if (out) out.innerHTML = `<img src="${escapeHtml(url)}" style="width:100%;max-width:280px;border-radius:6px;margin-top:8px;">
-					<button class="mm-btn mm-btn-success mm-btn-sm mm-mt-10" data-add-image="${id}" data-url="${escapeHtml(url)}">+ Add to Images</button>`;
+				if (status) status.textContent = '✅ Generated.';
+				if (out) {
+					out.replaceChildren();
+					const img = document.createElement('img');
+					img.src = url;
+					img.style.cssText = 'width:100%;max-width:280px;border-radius:6px;margin-top:8px;';
+					const btn = document.createElement('button');
+					btn.className = 'mm-btn mm-btn-success mm-btn-sm mm-mt-10';
+					btn.setAttribute('data-add-image', id);
+					btn.setAttribute('data-url', url);
+					btn.textContent = '+ Add to Images';
+					out.appendChild(img);
+					out.appendChild(btn);
+				}
 				const addBtn = out && out.querySelector(`[data-add-image="${id}"]`);
 				if (addBtn) addBtn.addEventListener('click', () => {
 					ajaxPost('mm_get_staged', { id }).then((g) => {
